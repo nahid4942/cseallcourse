@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nahid | Personal Homepage</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="page">
+    <header class="topbar fade-in">
+      <a class="brand" href="#home" aria-label="Nahid homepage">
+        <div class="mark">N</div>
+        <div class="brand-copy">
+          <strong>Nahid</strong>
+          <span>Coding, travel, and thoughtful curiosity</span>
+        </div>
+      </a>
+      <nav class="nav" aria-label="Page sections">
+        <a href="#about">About</a>
+        <a href="#interests">Interests</a>
+        <a href="#quote">What I like</a>
+      </nav>
+    </header>
+
+    <main id="home" class="hero">
+      <section class="panel hero-copy fade-in delay-1">
+        <span class="eyebrow">Personal homepage</span>
+        <h1>Hello, I'm Nahid.</h1>
+        <p class="lead">
+          I'm Nahid, someone who enjoys coding, traveling to new places, collecting stamps, and solving business cases.
+          I like building ideas into something useful and discovering stories through both technology and travel.
+        </p>
+
+        <div class="chips" aria-label="Highlights">
+          <span class="chip">Coding enthusiast</span>
+          <span class="chip">Travel explorer</span>
+          <span class="chip">Stamp collector</span>
+          <span class="chip">Business case solver</span>
+        </div>
+
+        <div class="hero-actions">
+          <button class="btn btn-primary" id="shuffleButton" type="button">Refresh my spotlight</button>
+          <button class="btn btn-secondary" type="button" onclick="document.getElementById('interests').scrollIntoView({ behavior: 'smooth' })">See my interests</button>
+        </div>
+      </section>
+
+      <aside class="panel profile-card fade-in delay-2">
+        <div>
+          <div class="avatar" aria-hidden="true">✦</div>
+          <div class="stats" style="margin-top: 18px;">
+            <div class="stat">
+              <small>Favorite focus</small>
+              <strong id="focusText">Turning ideas into clean code</strong>
+            </div>
+            <div class="stat">
+              <small>Current mood</small>
+              <strong id="moodText">Exploring, learning, and solving</strong>
+            </div>
+            <div class="stat">
+              <small>Favorite detail</small>
+              <strong id="detailText">Stamps from different places tell small stories</strong>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <section id="about" class="panel section fade-in delay-2">
+      <h2>About me</h2>
+      <p class="sub">
+        I enjoy the mix of logic and creativity that coding gives me. I also like traveling because it helps me see
+        how different places, people, and cultures solve problems in unique ways.
+      </p>
+      <div class="quote-box">
+        <p>
+          The best part of my routine is balancing technical thinking with curiosity. I enjoy solving business cases
+          because they challenge me to think strategically, while stamp collecting keeps me appreciating details,
+          history, and design.
+        </p>
+        <div class="tag">Curious mind</div>
+      </div>
+    </section>
+
+    <section id="interests" class="panel section fade-in delay-3">
+      <h2>What I enjoy most</h2>
+      <p class="sub">Tap a card to highlight what I’m focused on right now.</p>
+      <div class="grid" id="interestGrid">
+        <article class="card active" data-focus="Building code that feels simple and useful" data-mood="I like turning ideas into something practical">
+          <div class="icon">💻</div>
+          <h3>Coding</h3>
+          <p>I like writing code, exploring new tools, and solving problems with clear logic.</p>
+        </article>
+        <article class="card" data-focus="Traveling with an eye for new stories" data-mood="Every trip brings a fresh perspective">
+          <div class="icon">✈️</div>
+          <h3>Traveling</h3>
+          <p>Travel inspires me because every destination adds a new story, memory, and lesson.</p>
+        </article>
+        <article class="card" data-focus="Finding meaning in small details" data-mood="Stamp collecting is calm, thoughtful, and interesting">
+          <div class="icon">📮</div>
+          <h3>Stamp collecting</h3>
+          <p>Collecting stamps is a hobby I enjoy because each piece feels like a tiny history lesson.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="quote" class="panel section fade-in delay-3">
+      <h2>What drives me</h2>
+      <p class="sub">
+        I like coding and solving business cases because both ask me to think carefully, compare options, and build
+        a smart solution. That same mindset helps me enjoy travel and collecting stamps: noticing patterns, details,
+        and the bigger picture.
+      </p>
+    </section>
+
+    <footer class="footer">
+      Made for Nahid with HTML, CSS, and JavaScript.
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

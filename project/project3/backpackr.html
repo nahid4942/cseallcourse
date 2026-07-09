@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>BackpackerGo · Ticket Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet"/>
+<style>
+/* ── Reset & Base ─────────────────────────────────── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --pri:#0B4F6C;--pri-dark:#083C54;--pri-light:#E8F4F8;
+  --acc:#F5A623;--acc-dark:#D4891A;
+  --text:#1A2B35;--muted:#6B8A9A;--border:#D0E4ED;
+  --white:#FFFFFF;--bg:#EEF6FA;--card:#FFFFFF;
+  --ok:#27AE60;--warn:#E67E22;--err:#E74C3C;
+  --radius:12px;--shadow:0 2px 16px rgba(11,79,108,.1);
+  --font:'Inter',sans-serif;
+}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh}
+input,select,textarea,button{font-family:var(--font)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pri)!important}
+button{cursor:pointer;border:none;transition:all .15s}
+
+/* ── Sidebar layout ───────────────────────────────── */
+#app{display:flex;min-height:100vh}
+#sidebar{width:230px;background:var(--pri-dark);flex-shrink:0;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+#main{flex:1;overflow-y:auto;display:flex;flex-direction:column}
+
+/* ── Sidebar ──────────────────────────────────────── */
+.sb-logo{padding:22px 20px;border-bottom:1px solid rgba(255,255,255,.08)}
+.sb-logo-mark{display:flex;align-items:center;gap:10px}
+.sb-icon{width:38px;height:38px;background:linear-gradient(135deg,var(--pri),#1A7FA6);border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sb-brand{font-family:'Playfair Display',serif;font-size:15px;color:#fff;line-height:1.1}
+.sb-tagline{font-size:9px;color:var(--acc);letter-spacing:1.8px;text-transform:uppercase;font-weight:600;margin-top:1px}
+.sb-nav{padding:16px 12px;flex:1}
+.sb-link{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:9px;color:rgba(255,255,255,.65);font-size:13px;font-weight:500;text-decoration:none;margin-bottom:2px;transition:all .15s;cursor:pointer;border:none;background:none;width:100%;text-align:left}
+.sb-link:hover{background:rgba(255,255,255,.08);color:#fff}
+.sb-link.active{background:rgba(245,166,35,.18);color:var(--acc);font-weight:700}
+.sb-link .ic{font-size:16px;width:20px;text-align:center}
+.sb-footer{padding:16px;border-top:1px solid rgba(255,255,255,.08);font-size:11px;color:rgba(255,255,255,.35);text-align:center}
+
+/* ── Top bar ──────────────────────────────────────── */
+#topbar{background:var(--white);border-bottom:1px solid var(--border);padding:0 28px;height:58px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10;box-shadow:0 1px 8px rgba(11,79,108,.06)}
+.tb-title{font-size:16px;font-weight:800;color:var(--pri)}
+.tb-right{display:flex;align-items:center;gap:12px}
+.badge-count{background:var(--acc);color:var(--pri);font-size:11px;font-weight:800;padding:2px 8px;border-radius:20px}
+
+/* ── Pages ────────────────────────────────────────── */
+.page{display:none;padding:28px}
+.page.active{display:block}
+
+/* ── Cards ────────────────────────────────────────── */
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--border)}
+.card-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.card-title{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:1.2px;color:var(--pri)}
+.card-body{padding:20px}
+
+/* ── Buttons ──────────────────────────────────────── */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:9px;font-size:13px;font-weight:700;transition:all .15s}
+.btn-primary{background:var(--pri);color:#fff}
+.btn-primary:hover{background:var(--pri-dark);transform:translateY(-1px)}
+.btn-accent{background:var(--acc);color:var(--pri)}
+.btn-accent:hover{background:var(--acc-dark)}
+.btn-ghost{background:transparent;color:var(--muted);border:1.5px solid var(--border)}
+.btn-ghost:hover{border-color:var(--pri);color:var(--pri)}
+.btn-danger{background:#FEF0EF;color:var(--err);border:1px solid #FADBD8}
+.btn-danger:hover{background:#FADBD8}
+.btn-sm{padding:6px 12px;font-size:12px;border-radius:7px}
+
+/* ── Stats row ────────────────────────────────────── */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.stat-card{background:var(--card);border-radius:var(--radius);padding:18px 20px;border:1px solid var(--border);box-shadow:var(--shadow)}
+.stat-val{font-size:28px;font-weight:800;color:var(--pri);letter-spacing:-1px}
+.stat-lbl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-top:2px}
+.stat-icon{font-size:24px;margin-bottom:6px}
+
+/* ── Table ────────────────────────────────────────── */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+thead th{background:var(--pri-light);padding:10px 14px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--pri);text-align:left;white-space:nowrap}
+tbody tr{border-bottom:1px solid var(--border);transition:background .1s}
+tbody tr:hover{background:#F7FBFD}
+tbody td{padding:12px 14px;font-size:13px;vertical-align:middle}
+.tbl-name{font-weight:700;color:var(--pri)}
+.tbl-sub{font-size:11px;color:var(--muted);margin-top:1px}
+.status-pill{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700}
+.pill-confirmed{background:#D5F5E3;color:#1E8449}
+.pill-pending{background:#FEF9E7;color:#B7770D}
+.pill-cancelled{background:#FADBD8;color:#922B21}
+.pill-issued{background:#D6EAF8;color:#1A5276}
+
+/* ── Form grid ────────────────────────────────────── */
+.form-grid{display:grid;gap:14px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.form-label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.9px;color:var(--muted);margin-bottom:5px}
+.form-input{width:100%;padding:9px 12px;border-radius:8px;border:1.5px solid var(--border);font-size:13.5px;color:var(--text);background:#fff;transition:border-color .15s}
+.form-input:focus{border-color:var(--pri);box-shadow:0 0 0 3px rgba(11,79,108,.08)}
+textarea.form-input{resize:vertical;min-height:80px;line-height:1.5}
+.form-section-title{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:1.5px;color:var(--pri);padding-bottom:10px;border-bottom:2px solid var(--pri-light);margin-bottom:4px}
+.section-divider{border:none;border-top:1px dashed var(--border);margin:4px 0}
+
+/* ── Leg card ─────────────────────────────────────── */
+.leg-card{border:1.5px solid var(--border);border-radius:10px;background:#FAFCFD;margin-bottom:14px;overflow:hidden}
+.leg-header{background:var(--pri-light);padding:10px 16px;display:flex;justify-content:space-between;align-items:center}
+.leg-header-title{font-size:12px;font-weight:800;color:var(--pri);text-transform:uppercase;letter-spacing:1px}
+.leg-body{padding:16px}
+
+/* ── Toast ────────────────────────────────────────── */
+#toast{position:fixed;bottom:28px;right:28px;z-index:999;display:flex;flex-direction:column;gap:8px}
+.toast-item{background:var(--pri);color:#fff;padding:12px 18px;border-radius:10px;font-size:13px;font-weight:600;box-shadow:0 4px 20px rgba(11,79,108,.3);animation:slideIn .25s ease;display:flex;align-items:center;gap:8px}
+.toast-ok{background:var(--ok)}
+.toast-err{background:var(--err)}
+@keyframes slideIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── Modal ────────────────────────────────────────── */
+#modal-overlay{display:none;position:fixed;inset:0;background:rgba(10,30,40,.45);z-index:100;align-items:flex-start;justify-content:center;padding:40px 20px;overflow-y:auto}
+#modal-overlay.open{display:flex}
+#modal-box{background:#fff;border-radius:16px;width:100%;max-width:900px;box-shadow:0 20px 60px rgba(11,79,108,.25);animation:modalIn .2s ease}
+@keyframes modalIn{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:translateY(0)}}
+.modal-header{padding:18px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.modal-title{font-size:16px;font-weight:800;color:var(--pri)}
+.modal-close{background:none;border:none;font-size:22px;color:var(--muted);cursor:pointer;line-height:1;padding:2px 6px;border-radius:6px}
+.modal-close:hover{background:var(--pri-light);color:var(--pri)}
+.modal-body{padding:24px;max-height:75vh;overflow-y:auto}
+.modal-footer{padding:16px 24px;border-top:1px solid var(--border);display:flex;gap:10px;justify-content:flex-end}
+
+/* ── Ticket Print Template ────────────────────────── */
+#print-area{display:none}
+@media print{
+  #app{display:none!important}
+  #print-area{display:block!important}
+}
+.ticket-doc{font-family:'Inter',Arial,sans-serif;max-width:860px;margin:0 auto;color:#1A2B35}
+.ticket-header{background:linear-gradient(135deg,#0B4F6C 0%,#1A7FA6 100%);padding:22px 30px;display:flex;justify-content:space-between;align-items:flex-start}
+.ticket-amber{background:#F5A623;padding:9px 30px;display:flex;justify-content:space-between;align-items:center}
+.ticket-section{padding:18px 30px;border-bottom:1px solid #D0E4ED}
+.ticket-grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;background:#E8F4F8;border-radius:8px;padding:10px 14px}
+.ticket-field-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.9px;color:#6B8A9A;margin-bottom:2px}
+.ticket-field-val{font-size:13px;font-weight:600;color:#1A2B35}
+.tkt-route{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.tkt-city{font-size:26px;font-weight:800;color:#0B4F6C;letter-spacing:-1px;line-height:1}
+.tkt-code-lbl{font-size:11px;color:#1A2B35;font-weight:600;margin-top:1px}
+.tkt-terminal{font-size:10px;color:#6B8A9A}
+.tkt-route-mid{flex:2;display:flex;flex-direction:column;align-items:center}
+.tkt-dur{font-size:10px;color:#6B8A9A;margin-bottom:3px}
+.tkt-line{display:flex;width:100%;align-items:center;gap:4px}
+.tkt-badge{display:inline-flex;align-items:center;gap:4px;background:#fff;border:1px solid #D0E4ED;border-radius:20px;padding:3px 9px;font-size:11px;margin-right:6px;margin-top:8px}
+.fare-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #D0E4ED;font-size:13px}
+.fare-total{font-size:16px;font-weight:800;color:#0B4F6C}
+.fare-total-val{font-size:18px;font-weight:800;color:#0B4F6C}
+.tkt-checkin{display:flex;gap:0;padding:14px 30px;border-bottom:1px solid #D0E4ED;background:#FAFCFD}
+.tkt-step{flex:1;text-align:center}
+.tkt-step-icon{font-size:18px}
+.tkt-step-lbl{font-size:10px;font-weight:700;color:#0B4F6C;margin-top:2px}
+.tkt-step-sub{font-size:9px;color:#6B8A9A}
+.tkt-step-div{width:20px;height:1px;background:#D0E4ED;align-self:center;flex-shrink:0}
+.tkt-footer{background:#0B4F6C;padding:14px 30px;display:flex;justify-content:space-between;align-items:center}
+.tkt-leg-header{background:#E8F4F8;padding:9px 14px;display:flex;justify-content:space-between}
+.tkt-leg-box{border:1.5px solid #D0E4ED;border-radius:10px;overflow:hidden;margin-bottom:12px}
+.policy-col{flex:1}
+.policy-item{font-size:11px;color:#1A2B35;margin-bottom:4px;display:flex;gap:5px}
+
+/* ── Search/filter bar ────────────────────────────── */
+.filter-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:20px}
+.search-box{flex:1;min-width:200px;position:relative}
+.search-box input{width:100%;padding:9px 12px 9px 36px;border-radius:9px;border:1.5px solid var(--border);font-size:13px;background:#fff}
+.search-box::before{content:'🔍';position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:14px;pointer-events:none}
+
+/* ── Empty state ──────────────────────────────────── */
+.empty-state{text-align:center;padding:60px 20px;color:var(--muted)}
+.empty-icon{font-size:48px;margin-bottom:14px}
+.empty-title{font-size:16px;font-weight:700;color:var(--pri);margin-bottom:6px}
+.empty-sub{font-size:13px}
+
+/* ── Confirm dialog ───────────────────────────────── */
+#confirm-overlay{display:none;position:fixed;inset:0;background:rgba(10,30,40,.5);z-index:200;align-items:center;justify-content:center}
+#confirm-overlay.open{display:flex}
+#confirm-box{background:#fff;border-radius:14px;padding:28px;max-width:380px;width:90%;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.2)}
+.confirm-icon{font-size:40px;margin-bottom:12px}
+.confirm-title{font-size:16px;font-weight:800;color:var(--pri);margin-bottom:6px}
+.confirm-sub{font-size:13px;color:var(--muted);margin-bottom:20px}
+.confirm-btns{display:flex;gap:10px;justify-content:center}
+
+/* ── Responsive ───────────────────────────────────── */
+@media(max-width:768px){
+  #sidebar{display:none}
+  .stats-row{grid-template-columns:1fr 1fr}
+  .form-row,.form-row-3{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <!-- SIDEBAR -->
+  <nav id="sidebar">
+    <div class="sb-logo">
+      <div class="sb-logo-mark">
+        <div class="sb-icon">
+          <img src="newlogo.png" alt="Logo" style="width:20px;height:20px"/>
+        </div>
+        <div>
+          <div class="sb-brand">BackpackerGo</div>
+          <div class="sb-tagline">Admin Panel</div>
+        </div>
+      </div>
+    </div>
+    <div class="sb-nav">
+      <button class="sb-link active" data-page="dashboard" onclick="navigate('dashboard')">
+        <span class="ic">📊</span> Dashboard
+      </button>
+      <button class="sb-link" data-page="tickets" onclick="navigate('tickets')">
+        <span class="ic">🎫</span> All Tickets
+      </button>
+      <button class="sb-link" data-page="new" onclick="navigate('new')">
+        <span class="ic">➕</span> New Ticket
+      </button>
+    </div>
+    <div class="sb-footer">BackpackerGo v1.0<br>© 2025 All rights reserved</div>
+  </nav>
+
+  <!-- MAIN -->
+  <div id="main">
+    <!-- TOP BAR -->
+    <div id="topbar">
+      <div class="tb-title" id="topbar-title">Dashboard</div>
+      <div class="tb-right">
+        <span style="font-size:12px;color:var(--muted)" id="topbar-date"></span>
+        <button class="btn btn-primary btn-sm" onclick="navigate('new')">+ New Ticket</button>
+      </div>
+    </div>
+
+    <!-- DASHBOARD PAGE -->
+    <div id="page-dashboard" class="page active">
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-icon">🎫</div>
+          <div class="stat-val" id="stat-total">0</div>
+          <div class="stat-lbl">Total Tickets</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">✅</div>
+          <div class="stat-val" id="stat-issued">0</div>
+          <div class="stat-lbl">Issued</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">✈️</div>
+          <div class="stat-val" id="stat-confirmed">0</div>
+          <div class="stat-lbl">Confirmed</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">💰</div>
+          <div class="stat-val" id="stat-revenue">—</div>
+          <div class="stat-lbl">Total Revenue</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">✈ Recent Tickets</span>
+          <button class="btn btn-ghost btn-sm" onclick="navigate('tickets')">View all →</button>
+        </div>
+        <div class="card-body" style="padding:0">
+          <div class="tbl-wrap">
+            <table id="dash-table">
+              <thead><tr>
+                <th>Ticket #</th><th>Passenger</th><th>Route</th><th>Date Issued</th><th>Status</th><th>Price</th><th>Actions</th>
+              </tr></thead>
+              <tbody id="dash-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ALL TICKETS PAGE -->
+    <div id="page-tickets" class="page">
+      <div class="filter-bar">
+        <div class="search-box">
+          <input type="text" id="search-input" placeholder="Search by name, ticket #, PNR, route…" oninput="renderTicketTable()">
+        </div>
+        <select class="form-input" id="filter-status" onchange="renderTicketTable()" style="width:auto;padding:9px 12px">
+          <option value="">All Statuses</option>
+          <option>Issued</option><option>Confirmed</option><option>Pending</option><option>Cancelled</option>
+        </select>
+        <button class="btn btn-primary" onclick="navigate('new')">+ New Ticket</button>
+      </div>
+      <div class="card">
+        <div class="card-body" style="padding:0">
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr>
+                <th>Ticket #</th><th>PNR</th><th>Passenger</th><th>Route</th><th>Travel Date</th><th>Status</th><th>Price</th><th>Actions</th>
+              </tr></thead>
+              <tbody id="all-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NEW / EDIT TICKET PAGE -->
+    <div id="page-new" class="page">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start" id="form-layout">
+        <!-- LEFT -->
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div class="card">
+            <div class="card-header"><span class="card-title">👤 Passenger</span></div>
+            <div class="card-body form-grid">
+              <div class="form-row-3">
+                <div>
+                  <label class="form-label">Title</label>
+                  <select id="f-title" class="form-input">
+                    <option>MR</option><option>MRS</option><option>MS</option><option>MISS</option><option>DR</option><option>PROF</option>
+                  </select>
+                </div>
+                <div style="grid-column:span 2">
+                  <label class="form-label">Full Name (as in passport)</label>
+                  <input id="f-name" class="form-input" type="text" placeholder="NURUL AMIN MD"/>
+                </div>
+              </div>
+              <div class="form-row">
+                <div>
+                  <label class="form-label">Passenger Type</label>
+                  <select id="f-ptype" class="form-input">
+                    <option>Adult</option><option>Child</option><option>Infant</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="form-label">Passport Number</label>
+                  <input id="f-passport" class="form-input" type="text" placeholder="A12345678"/>
+                </div>
+              </div>
+              <div class="form-row">
+                <div>
+                  <label class="form-label">Date of Birth</label>
+                  <input id="f-dob" class="form-input" type="date"/>
+                </div>
+                <div>
+                  <label class="form-label">Nationality</label>
+                  <input id="f-nationality" class="form-input" type="text" placeholder="Bangladeshi"/>
+                </div>
+              </div>
+              <div class="form-row">
+                <div>
+                  <label class="form-label">Phone</label>
+                  <input id="f-phone" class="form-input" type="text" placeholder="+880 1700 000000"/>
+                </div>
+                <div>
+                  <label class="form-label">Email</label>
+                  <input id="f-email" class="form-input" type="email" placeholder="traveller@email.com"/>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><span class="card-title">🏢 Issuer Details</span></div>
+            <div class="card-body form-grid">
+              <div class="form-row-3">
+                <div>
+                  <label class="form-label">Issued By</label>
+                  <input id="f-issuedby" class="form-input" type="text" value="BackpackerGo"/>
+                </div>
+                <div>
+                  <label class="form-label">IATA No.</label>
+                  <input id="f-iata" class="form-input" type="text" placeholder="42340012"/>
+                </div>
+                <div>
+                  <label class="form-label">MoCAT No.</label>
+                  <input id="f-mocat" class="form-input" type="text" placeholder="0012432"/>
+                </div>
+              </div>
+              <div class="form-row">
+                <div>
+                  <label class="form-label">Ticket Status</label>
+                  <select id="f-status" class="form-input">
+                    <option>Issued</option><option>Confirmed</option><option>Pending</option><option>Cancelled</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="form-label">PNR / Reservation Code</label>
+                  <div style="display:flex;gap:8px">
+                    <input id="f-pnr" class="form-input" type="text" placeholder="HEUBZA" style="flex:1;text-transform:uppercase"/>
+                    <button class="btn btn-ghost btn-sm" onclick="document.getElementById('f-pnr').value=genPNR()" style="flex-shrink:0;padding:0 10px;font-size:18px">↻</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><span class="card-title">💰 Fare</span></div>
+            <div class="card-body form-grid">
+              <div>
+                <label class="form-label">Currency</label>
+                <select id="f-currency" class="form-input">
+                  <option>BDT</option><option>USD</option><option>EUR</option><option>GBP</option><option>SAR</option><option>AED</option><option>INR</option><option>MYR</option><option>SGD</option>
+                </select>
+              </div>
+              <div class="form-row">
+                <div>
+                  <label class="form-label">Base Fare</label>
+                  <input id="f-base" class="form-input" type="number" placeholder="76600" oninput="calcFare()"/>
+                </div>
+                <div>
+                  <label class="form-label">Taxes &amp; Fees</label>
+                  <input id="f-taxes" class="form-input" type="number" placeholder="19102" oninput="calcFare()"/>
+                </div>
+              </div>
+              <div class="form-row">
+                <div>
+                  <label class="form-label">Convenience Fee</label>
+                  <input id="f-conv" class="form-input" type="number" placeholder="1730" oninput="calcFare()"/>
+                </div>
+                <div>
+                  <label class="form-label">Other Fees</label>
+                  <input id="f-other" class="form-input" type="number" placeholder="0" oninput="calcFare()"/>
+                </div>
+              </div>
+              <div class="form-row">
+                <div>
+                  <label class="form-label">Discount</label>
+                  <input id="f-disc" class="form-input" type="number" placeholder="0" oninput="calcFare()"/>
+                </div>
+                <div>
+                  <label class="form-label">Coupon Discount</label>
+                  <input id="f-coupon" class="form-input" type="number" placeholder="0" oninput="calcFare()"/>
+                </div>
+              </div>
+              <div style="background:var(--pri-light);border-radius:9px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center">
+                <span style="font-size:13px;font-weight:700;color:var(--pri)">Final Price</span>
+                <span style="font-size:18px;font-weight:800;color:var(--pri)" id="fare-total-display">—</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><span class="card-title">📝 Notes</span></div>
+            <div class="card-body">
+              <textarea id="f-notes" class="form-input" rows="3" placeholder="Special instructions, meal preferences, accessibility needs…"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT — FLIGHT LEGS -->
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">✈ Flight Legs</span>
+              <button class="btn btn-primary btn-sm" onclick="addLeg()">+ Add Leg</button>
+            </div>
+            <div class="card-body" id="legs-container"></div>
+          </div>
+
+          <div style="display:flex;gap:10px;margin-top:14px">
+            <button class="btn btn-primary" style="flex:1;padding:14px;font-size:15px" onclick="saveTicket()">💾 Save Ticket</button>
+            <button class="btn btn-accent" style="flex:1;padding:14px;font-size:15px" onclick="saveAndPrint()">🎫 Save &amp; Print</button>
+          </div>
+          <button class="btn btn-ghost" style="width:100%;margin-top:8px;padding:10px" onclick="resetForm()">✕ Clear Form</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end #main -->
+</div><!-- end #app -->
+
+<!-- MODAL: Ticket Preview -->
+<div id="modal-overlay">
+  <div id="modal-box">
+    <div class="modal-header">
+      <span class="modal-title">🎫 Ticket Preview</span>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">Close</button>
+      <button class="btn btn-primary" onclick="printTicket()">🖨️ Print / Save PDF</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM DIALOG -->
+<div id="confirm-overlay">
+  <div id="confirm-box">
+    <div class="confirm-icon">🗑️</div>
+    <div class="confirm-title">Delete Ticket?</div>
+    <div class="confirm-sub" id="confirm-msg">This action cannot be undone.</div>
+    <div class="confirm-btns">
+      <button class="btn btn-ghost" onclick="closeConfirm()">Cancel</button>
+      <button class="btn btn-danger" id="confirm-yes-btn">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- PRINT AREA -->
+<div id="print-area"></div>
+
+<script>
+// ── Storage helpers ──────────────────────────────────────────────────────────
+const STORE_KEY = 'bpgo_tickets';
+let editingId = null;
+
+function loadTickets(){ try{ return JSON.parse(localStorage.getItem(STORE_KEY)||'[]') }catch(e){return[]} }
+function saveTickets(arr){ localStorage.setItem(STORE_KEY, JSON.stringify(arr)) }
+
+// ── Helpers ──────────────────────────────────────────────────────────────────
+function pad(n){ return String(n).padStart(2,'0') }
+function fmtDate(iso){
+  if(!iso) return '—';
+  const d = new Date(iso+'T00:00:00');
+  return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'2-digit'});
+}
+function fmtDateTime(iso,time){
+  if(!iso) return '—';
+  return fmtDate(iso)+(time?', '+time:'');
+}
+function today(){ const d=new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}` }
+function genTicketNum(){ return Math.floor(1e12+Math.random()*9e12).toString() }
+function genPNR(){
+  const c='ABCDEFGHJKLMNPQRSTUVWXYZ';
+  return Array.from({length:6},()=>c[Math.floor(Math.random()*c.length)]).join('');
+}
+function numFmt(n){ return isNaN(n)?'—':parseFloat(n).toLocaleString() }
+function statusPill(s){
+  const map={Issued:'pill-issued',Confirmed:'pill-confirmed',Pending:'pill-pending',Cancelled:'pill-cancelled'};
+  return `<span class="status-pill ${map[s]||'pill-pending'}">${s||'—'}</span>`;
+}
+function routeStr(ticket){
+  if(!ticket.legs||!ticket.legs.length) return '—';
+  const codes = ticket.legs.map(l=>l.originCode||'?');
+  codes.push(ticket.legs[ticket.legs.length-1].destCode||'?');
+  return codes.join(' → ');
+}
+function firstDepDate(ticket){
+  if(!ticket.legs||!ticket.legs.length) return '—';
+  return fmtDate(ticket.legs[0].depDate);
+}
+function finalPrice(t){
+  const base=+t.baseFare||0, tax=+t.taxes||0, conv=+t.convenienceFee||0,
+        other=+t.otherFees||0, disc=+t.discount||0, coup=+t.couponDiscount||0;
+  return base+tax+conv+other-disc-coup;
+}
+
+// ── Navigation ───────────────────────────────────────────────────────────────
+const pageTitles={dashboard:'Dashboard',tickets:'All Tickets',new:'New Ticket'};
+function navigate(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.sb-link').forEach(l=>l.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  document.querySelector(`[data-page="${page}"]`).classList.add('active');
+  document.getElementById('topbar-title').textContent = pageTitles[page]||page;
+  if(page==='dashboard') renderDashboard();
+  if(page==='tickets') renderTicketTable();
+  if(page==='new'&&!editingId){ resetForm(); }
+  window.scrollTo(0,0);
+}
+
+// ── Fare live calc ───────────────────────────────────────────────────────────
+function calcFare(){
+  const base=+document.getElementById('f-base').value||0;
+  const tax=+document.getElementById('f-taxes').value||0;
+  const conv=+document.getElementById('f-conv').value||0;
+  const other=+document.getElementById('f-other').value||0;
+  const disc=+document.getElementById('f-disc').value||0;
+  const coup=+document.getElementById('f-coupon').value||0;
+  const cur=document.getElementById('f-currency').value;
+  const total=base+tax+conv+other-disc-coup;
+  document.getElementById('fare-total-display').textContent = `${cur} ${numFmt(total)}`;
+}
+
+// ── Leg management ───────────────────────────────────────────────────────────
+let legCount=0;
+function addLeg(data={}){
+  legCount++;
+  const i=legCount;
+  const c=document.getElementById('legs-container');
+  const div=document.createElement('div');
+  div.className='leg-card'; div.id='leg-'+i;
+  div.innerHTML=`
+    <div class="leg-header">
+      <span class="leg-header-title">Leg ${i}</span>
+      <button class="btn btn-danger btn-sm" onclick="removeLeg(${i})">✕ Remove</button>
+    </div>
+    <div class="leg-body form-grid">
+      <div class="form-row">
+        <div><label class="form-label">Airline</label><input class="form-input" id="lg${i}-airline" value="${data.airline||''}" placeholder="Biman Bangladesh Airlines"/></div>
+        <div><label class="form-label">Flight No.</label><input class="form-input" id="lg${i}-flightNo" value="${data.flightNo||''}" placeholder="BG 537"/></div>
+      </div>
+      <div><label class="form-label">Aircraft Type</label><input class="form-input" id="lg${i}-aircraft" value="${data.aircraft||''}" placeholder="BOEING 787-9"/></div>
+      <hr class="section-divider"/>
+      <div class="form-row">
+        <div><label class="form-label">Origin City</label><input class="form-input" id="lg${i}-origin" value="${data.origin||''}" placeholder="Dhaka"/></div>
+        <div><label class="form-label">Origin Code</label><input class="form-input" id="lg${i}-originCode" value="${data.originCode||''}" placeholder="DAC" style="text-transform:uppercase"/></div>
+      </div>
+      <div><label class="form-label">Dep. Terminal</label><input class="form-input" id="lg${i}-terminal" value="${data.terminal||''}" placeholder="Terminal 2"/></div>
+      <div class="form-row">
+        <div><label class="form-label">Departure Date</label><input class="form-input" type="date" id="lg${i}-depDate" value="${data.depDate||''}"/></div>
+        <div><label class="form-label">Departure Time</label><input class="form-input" type="time" id="lg${i}-depTime" value="${data.depTime||''}"/></div>
+      </div>
+      <hr class="section-divider"/>
+      <div class="form-row">
+        <div><label class="form-label">Destination City</label><input class="form-input" id="lg${i}-dest" value="${data.dest||''}" placeholder="Madinah"/></div>
+        <div><label class="form-label">Dest. Code</label><input class="form-input" id="lg${i}-destCode" value="${data.destCode||''}" placeholder="MED" style="text-transform:uppercase"/></div>
+      </div>
+      <div><label class="form-label">Arr. Terminal</label><input class="form-input" id="lg${i}-arrTerminal" value="${data.arrTerminal||''}" placeholder="Terminal H"/></div>
+      <div class="form-row">
+        <div><label class="form-label">Arrival Date</label><input class="form-input" type="date" id="lg${i}-arrDate" value="${data.arrDate||''}"/></div>
+        <div><label class="form-label">Arrival Time</label><input class="form-input" type="time" id="lg${i}-arrTime" value="${data.arrTime||''}"/></div>
+      </div>
+      <div class="form-row">
+        <div><label class="form-label">Duration</label><input class="form-input" id="lg${i}-duration" value="${data.duration||''}" placeholder="7h 35m"/></div>
+        <div><label class="form-label">Status</label>
+          <select class="form-input" id="lg${i}-status">
+            ${['Confirmed','Waitlisted','Cancelled','On Request'].map(s=>`<option${s===(data.status||'Confirmed')?' selected':''}>${s}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div><label class="form-label">Check-in Opens Date</label><input class="form-input" type="date" id="lg${i}-checkinDate" value="${data.checkinDate||''}"/></div>
+        <div><label class="form-label">Check-in Opens Time</label><input class="form-input" type="time" id="lg${i}-checkinTime" value="${data.checkinTime||''}"/></div>
+      </div>
+      <div class="form-row-3">
+        <div><label class="form-label">Class</label>
+          <select class="form-input" id="lg${i}-seatClass">
+            ${['Economy','Business','First'].map(s=>`<option${s===(data.seatClass||'Economy')?' selected':''}>${s}</option>`).join('')}
+          </select>
+        </div>
+        <div><label class="form-label">Seat No.</label><input class="form-input" id="lg${i}-seatNo" value="${data.seatNo||''}" placeholder="14A"/></div>
+        <div><label class="form-label">Baggage (kg)</label><input class="form-input" type="number" id="lg${i}-baggage" value="${data.baggage||30}" placeholder="30"/></div>
+      </div>
+    </div>`;
+  c.appendChild(div);
+  return i;
+}
+function removeLeg(i){ document.getElementById('leg-'+i)?.remove() }
+function getLegIds(){ return [...document.querySelectorAll('.leg-card')].map(d=>+d.id.split('-')[1]) }
+function getLegData(i){
+  const g=id=>document.getElementById(`lg${i}-${id}`)?.value||'';
+  return{airline:g('airline'),flightNo:g('flightNo'),aircraft:g('aircraft'),
+    origin:g('origin'),originCode:g('originCode').toUpperCase(),terminal:g('terminal'),
+    depDate:g('depDate'),depTime:g('depTime'),
+    dest:g('dest'),destCode:g('destCode').toUpperCase(),arrTerminal:g('arrTerminal'),
+    arrDate:g('arrDate'),arrTime:g('arrTime'),
+    duration:g('duration'),status:g('status'),
+    checkinDate:g('checkinDate'),checkinTime:g('checkinTime'),
+    seatClass:g('seatClass'),seatNo:g('seatNo'),baggage:g('baggage')};
+}
+
+// ── Form read / write ────────────────────────────────────────────────────────
+function fv(id){ return document.getElementById(id)?.value||'' }
+function fs(id,v){ const el=document.getElementById(id); if(el) el.value=v||'' }
+
+function readForm(){
+  return{
+    title:fv('f-title'),passengerName:fv('f-name'),passengerType:fv('f-ptype'),
+    passport:fv('f-passport'),dob:fv('f-dob'),nationality:fv('f-nationality'),
+    contactPhone:fv('f-phone'),contactEmail:fv('f-email'),
+    issuedBy:fv('f-issuedby'),iata:fv('f-iata'),mocat:fv('f-mocat'),
+    ticketStatus:fv('f-status'),pnr:fv('f-pnr').toUpperCase(),
+    currency:fv('f-currency'),baseFare:fv('f-base'),taxes:fv('f-taxes'),
+    convenienceFee:fv('f-conv'),otherFees:fv('f-other'),
+    discount:fv('f-disc'),couponDiscount:fv('f-coupon'),notes:fv('f-notes'),
+    legs: getLegIds().map(getLegData)
+  };
+}
+
+function populateForm(t){
+  fs('f-title',t.title); fs('f-name',t.passengerName); fs('f-ptype',t.passengerType);
+  fs('f-passport',t.passport); fs('f-dob',t.dob); fs('f-nationality',t.nationality);
+  fs('f-phone',t.contactPhone); fs('f-email',t.contactEmail);
+  fs('f-issuedby',t.issuedBy); fs('f-iata',t.iata); fs('f-mocat',t.mocat);
+  fs('f-status',t.ticketStatus); fs('f-pnr',t.pnr);
+  fs('f-currency',t.currency); fs('f-base',t.baseFare); fs('f-taxes',t.taxes);
+  fs('f-conv',t.convenienceFee); fs('f-other',t.otherFees);
+  fs('f-disc',t.discount); fs('f-coupon',t.couponDiscount); fs('f-notes',t.notes);
+  document.getElementById('legs-container').innerHTML='';
+  legCount=0;
+  (t.legs||[]).forEach(l=>addLeg(l));
+  if(!(t.legs&&t.legs.length)) addLeg();
+  calcFare();
+}
+
+function resetForm(){
+  editingId=null;
+  document.getElementById('legs-container').innerHTML='';
+  legCount=0;
+  ['f-title','f-name','f-ptype','f-passport','f-dob','f-nationality','f-phone','f-email',
+   'f-issuedby','f-iata','f-mocat','f-status','f-pnr','f-currency','f-base','f-taxes',
+   'f-conv','f-other','f-disc','f-coupon','f-notes'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(!el) return;
+    if(el.tagName==='SELECT') el.selectedIndex=0;
+    else el.value='';
+  });
+  document.getElementById('f-issuedby').value='BackpackerGo';
+  document.getElementById('f-pnr').value=genPNR();
+  document.getElementById('f-currency').value='BDT';
+  document.getElementById('f-status').value='Issued';
+  addLeg();
+  calcFare();
+  document.getElementById('topbar-title').textContent='New Ticket';
+}
+
+// ── Save ─────────────────────────────────────────────────────────────────────
+function saveTicket(andPrint=false){
+  const t=readForm();
+  if(!t.passengerName.trim()){ toast('Passenger name is required','err'); return; }
+  if(!t.pnr){ toast('PNR code is required','err'); return; }
+  const tickets=loadTickets();
+  if(editingId){
+    const idx=tickets.findIndex(x=>x.id===editingId);
+    if(idx>-1){ tickets[idx]={...tickets[idx],...t,updatedAt:today()}; }
+    saveTickets(tickets);
+    toast('Ticket updated ✓','ok');
+    if(andPrint) openPreview(tickets[tickets.findIndex(x=>x.id===editingId)]);
+    else navigate('tickets');
+  } else {
+    const newT={...t, id:'T'+Date.now(), ticketNum:genTicketNum(), issuedDate:today()};
+    tickets.unshift(newT);
+    saveTickets(tickets);
+    toast('Ticket saved ✓','ok');
+    if(andPrint) openPreview(newT);
+    else navigate('tickets');
+  }
+}
+function saveAndPrint(){ saveTicket(true) }
+
+// ── Delete ───────────────────────────────────────────────────────────────────
+let pendingDeleteId=null;
+function deleteTicket(id){
+  const t=loadTickets().find(x=>x.id===id);
+  document.getElementById('confirm-msg').textContent=`Delete ticket for ${t?.title||''} ${t?.passengerName||'Unknown'}? This cannot be undone.`;
+  pendingDeleteId=id;
+  document.getElementById('confirm-overlay').classList.add('open');
+}
+function closeConfirm(){ document.getElementById('confirm-overlay').classList.remove('open'); pendingDeleteId=null; }
+document.getElementById('confirm-yes-btn').onclick=function(){
+  if(!pendingDeleteId) return;
+  const arr=loadTickets().filter(x=>x.id!==pendingDeleteId);
+  saveTickets(arr);
+  closeConfirm();
+  toast('Ticket deleted','ok');
+  renderDashboard(); renderTicketTable();
+};
+
+// ── Edit ─────────────────────────────────────────────────────────────────────
+function editTicket(id){
+  const t=loadTickets().find(x=>x.id===id);
+  if(!t) return;
+  editingId=id;
+  populateForm(t);
+  navigate('new');
+  document.getElementById('topbar-title').textContent='Edit Ticket';
+}
+
+// ── Dashboard render ──────────────────────────────────────────────────────────
+function renderDashboard(){
+  const tickets=loadTickets();
+  document.getElementById('stat-total').textContent=tickets.length;
+  document.getElementById('stat-issued').textContent=tickets.filter(t=>t.ticketStatus==='Issued').length;
+  document.getElementById('stat-confirmed').textContent=tickets.filter(t=>t.ticketStatus==='Confirmed').length;
+  const rev=tickets.reduce((s,t)=>s+finalPrice(t),0);
+  const cur=tickets[0]?.currency||'BDT';
+  document.getElementById('stat-revenue').textContent=tickets.length?`${cur} ${numFmt(rev)}`:'—';
+  const tbody=document.getElementById('dash-tbody');
+  const recent=tickets.slice(0,8);
+  if(!recent.length){
+    tbody.innerHTML=`<tr><td colspan="7"><div class="empty-state"><div class="empty-icon">✈️</div><div class="empty-title">No tickets yet</div><div class="empty-sub">Create your first ticket to get started</div></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML=recent.map(t=>`
+    <tr>
+      <td><span style="font-family:monospace;font-size:12px;color:var(--muted)">${t.ticketNum||'—'}</span></td>
+      <td><div class="tbl-name">${t.title||''} ${t.passengerName||'—'}</div><div class="tbl-sub">${t.contactEmail||''}</div></td>
+      <td><span style="font-weight:600">${routeStr(t)}</span></td>
+      <td>${fmtDate(t.issuedDate)}</td>
+      <td>${statusPill(t.ticketStatus)}</td>
+      <td style="font-weight:700">${t.currency} ${numFmt(finalPrice(t))}</td>
+      <td>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-ghost btn-sm" onclick="openPreview(loadTickets().find(x=>x.id==='${t.id}'))">👁 View</button>
+          <button class="btn btn-ghost btn-sm" onclick="editTicket('${t.id}')">✏️</button>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+// ── Ticket table render ───────────────────────────────────────────────────────
+function renderTicketTable(){
+  const q=(document.getElementById('search-input')?.value||'').toLowerCase();
+  const st=document.getElementById('filter-status')?.value||'';
+  let tickets=loadTickets();
+  if(q) tickets=tickets.filter(t=>
+    (t.passengerName||'').toLowerCase().includes(q)||
+    (t.ticketNum||'').includes(q)||
+    (t.pnr||'').toLowerCase().includes(q)||
+    routeStr(t).toLowerCase().includes(q)
+  );
+  if(st) tickets=tickets.filter(t=>t.ticketStatus===st);
+  const tbody=document.getElementById('all-tbody');
+  if(!tickets.length){
+    tbody.innerHTML=`<tr><td colspan="8"><div class="empty-state"><div class="empty-icon">🔍</div><div class="empty-title">No tickets found</div><div class="empty-sub">Try a different search or create a new ticket</div></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML=tickets.map(t=>`
+    <tr>
+      <td><span style="font-family:monospace;font-size:11px;color:var(--muted)">${t.ticketNum||'—'}</span></td>
+      <td><span style="font-weight:700;letter-spacing:1px">${t.pnr||'—'}</span></td>
+      <td><div class="tbl-name">${t.title||''} ${t.passengerName||'—'}</div><div class="tbl-sub">${t.passport||''}</div></td>
+      <td style="font-weight:600">${routeStr(t)}</td>
+      <td>${firstDepDate(t)}</td>
+      <td>${statusPill(t.ticketStatus)}</td>
+      <td style="font-weight:700">${t.currency} ${numFmt(finalPrice(t))}</td>
+      <td>
+        <div style="display:flex;gap:5px">
+          <button class="btn btn-ghost btn-sm" onclick="openPreview(loadTickets().find(x=>x.id==='${t.id}'))">👁</button>
+          <button class="btn btn-ghost btn-sm" onclick="editTicket('${t.id}')">✏️</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteTicket('${t.id}')">🗑</button>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+// ── Ticket HTML builder ───────────────────────────────────────────────────────
+function buildTicketHTML(t){
+  const price=finalPrice(t);
+  const legs=(t.legs||[]);
+
+  const legsHTML=legs.map((l,i)=>`
+    <div class="tkt-leg-box">
+      <div class="tkt-leg-header">
+        <span style="font-size:11px;font-weight:700;color:#0B4F6C">Leg ${i+1} · ${l.originCode||'?'} → ${l.destCode||'?'} · ${l.airline||''} ${l.flightNo||''}</span>
+        <span style="font-size:10px;color:#6B8A9A">Duration: ${l.duration||'—'}</span>
+      </div>
+      <div style="padding:14px 16px">
+        <div class="tkt-route">
+          <div style="flex:1">
+            <div class="tkt-city">${l.originCode||'???'}</div>
+            <div class="tkt-code-lbl">${l.origin||'Origin'}</div>
+            <div class="tkt-terminal">Terminal: ${l.terminal||'—'}</div>
+          </div>
+          <div class="tkt-route-mid">
+            <div class="tkt-dur">${l.duration||'·····'}</div>
+            <div class="tkt-line">
+              <div style="flex:1;height:1px;background:#D0E4ED"></div>
+              <div style="width:8px;height:8px;border-radius:50%;background:#F5A623"></div>
+              <div style="flex:1;height:1px;background:#D0E4ED"></div>
+            </div>
+            <div style="font-size:10px;color:#6B8A9A;margin-top:3px">${l.aircraft||''}</div>
+          </div>
+          <div style="text-align:right;flex:1">
+            <div class="tkt-city">${l.destCode||'???'}</div>
+            <div class="tkt-code-lbl">${l.dest||'Destination'}</div>
+            <div class="tkt-terminal">Terminal: ${l.arrTerminal||'—'}</div>
+          </div>
+        </div>
+        <div class="ticket-grid-4">
+          <div><div class="ticket-field-lbl">Departure</div><div class="ticket-field-val">${fmtDateTime(l.depDate,l.depTime)}</div></div>
+          <div><div class="ticket-field-lbl">Arrival</div><div class="ticket-field-val">${fmtDateTime(l.arrDate,l.arrTime)}</div></div>
+          <div><div class="ticket-field-lbl">Check-in Opens</div><div class="ticket-field-val">${l.checkinDate?fmtDateTime(l.checkinDate,l.checkinTime):'—'}</div></div>
+          <div><div class="ticket-field-lbl">Status</div><div class="ticket-field-val" style="color:${l.status==='Confirmed'?'#27AE60':'#E67E22'};font-weight:700">${l.status||'—'}</div></div>
+        </div>
+        <div style="margin-top:10px">
+          ${[{ic:'🪑',lb:`Class: ${l.seatClass||'Economy'}`},{ic:'💺',lb:`Seat: ${l.seatNo||'Not assigned'}`},{ic:'🧳',lb:`Baggage: ${l.baggage||'—'} kg`}].map(b=>`<span class="tkt-badge">${b.ic} ${b.lb}</span>`).join('')}
+        </div>
+      </div>
+    </div>`).join('');
+
+  const fareRows=[
+    {lb:`${t.passengerType||'Adult'} × 1 — Base Fare`,val:t.baseFare},
+    {lb:'Taxes & Fees',val:t.taxes},
+    {lb:'Convenience Fee',val:t.convenienceFee},
+    {lb:'Other Fees',val:t.otherFees},
+  ].filter(r=>r.val&&+r.val>0).map(r=>`
+    <div class="fare-row"><span>${r.lb}</span><span style="font-weight:600">${t.currency} ${numFmt(r.val)}</span></div>`).join('');
+  const discRows=[
+    {lb:'Discount',val:t.discount},{lb:'Coupon Discount',val:t.couponDiscount}
+  ].filter(r=>r.val&&+r.val>0).map(r=>`
+    <div class="fare-row"><span style="color:#E74C3C">${r.lb}</span><span style="color:#E74C3C;font-weight:600">− ${t.currency} ${numFmt(r.val)}</span></div>`).join('');
+
+  return `
+  <div class="ticket-doc">
+    <!-- Header -->
+    <div class="ticket-header">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div style="width:40px;height:40px;background:rgba(255,255,255,.15);border-radius:9px;display:flex;align-items:center;justify-content:center">
+          <svg width="22" height="22" viewBox="0 0 26 26" fill="none">
+            <rect x="6" y="8" width="14" height="14" rx="3" fill="white" opacity=".9"/>
+            <path d="M10 8V6C10 4.9 10.9 4 12 4H14C15.1 4 16 4.9 16 6V8" stroke="white" stroke-width="1.8" fill="none"/>
+            <line x1="13" y1="11" x2="13" y2="18" stroke="#0B4F6C" stroke-width="1.5"/>
+            <line x1="10" y1="14.5" x2="16" y2="14.5" stroke="#0B4F6C" stroke-width="1.5"/>
+            <path d="M3 13 Q8 7 13 13 Q18 19 23 13" stroke="#F5A623" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <div style="font-family:'Playfair Display',serif;font-size:18px;color:#fff;font-weight:700">BackpackerGo</div>
+          <div style="font-size:9px;color:#F5A623;letter-spacing:2px;text-transform:uppercase">Your Journey, Your Way</div>
+        </div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:10px;color:rgba(255,255,255,.55);text-transform:uppercase;letter-spacing:1px">Ticket Number</div>
+        <div style="font-size:15px;font-weight:800;color:#fff;letter-spacing:.5px">${t.ticketNum||'—'}</div>
+        <div style="font-size:11px;color:rgba(255,255,255,.6);margin-top:3px">Issued: ${fmtDate(t.issuedDate)}</div>
+      </div>
+    </div>
+    <!-- Amber strip -->
+    <div class="ticket-amber">
+      <div style="font-weight:800;font-size:13px;color:#0B4F6C">RESERVATION: <span style="letter-spacing:2px">${t.pnr||'—'}</span></div>
+      <div style="font-size:11px;color:#0B4F6C;font-weight:600">Issued by: ${t.issuedBy||'BackpackerGo'} · IATA: ${t.iata||'—'} · MoCAT: ${t.mocat||'—'}</div>
+    </div>
+    <!-- Passenger -->
+    <div class="ticket-section" style="display:flex;gap:28px">
+      <div style="flex:1">
+        <div class="ticket-field-lbl">Passenger</div>
+        <div style="font-size:20px;font-weight:800;color:#0B4F6C;margin-top:2px">${t.title||''} ${t.passengerName||'—'}</div>
+        <div style="font-size:12px;color:#6B8A9A;margin-top:2px">${t.passengerType||'Adult'} · Passport: ${t.passport||'—'}</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 24px;align-items:start">
+        <div><div class="ticket-field-lbl">Phone</div><div class="ticket-field-val">${t.contactPhone||'—'}</div></div>
+        <div><div class="ticket-field-lbl">Email</div><div class="ticket-field-val">${t.contactEmail||'—'}</div></div>
+        <div><div class="ticket-field-lbl">Nationality</div><div class="ticket-field-val">${t.nationality||'—'}</div></div>
+        <div><div class="ticket-field-lbl">Date of Birth</div><div class="ticket-field-val">${fmtDate(t.dob)||'—'}</div></div>
+      </div>
+    </div>
+    <!-- Check-in timeline -->
+    <div class="tkt-checkin">
+      ${[{ic:'🖥',lb:'Check in online',sub:'Up to 3hrs before'},{ic:'🧳',lb:'Drop baggage',sub:'90 min before'},{ic:'🔐',lb:'Go through security',sub:'60 min before'},{ic:'🚪',lb:'Reach gate',sub:'45 min before'}].map((s,i,a)=>`
+        <div class="tkt-step"><div class="tkt-step-icon">${s.ic}</div><div class="tkt-step-lbl">${s.lb}</div><div class="tkt-step-sub">${s.sub}</div></div>
+        ${i<a.length-1?'<div class="tkt-step-div"></div>':''}`).join('')}
+    </div>
+    <!-- Itinerary -->
+    <div class="ticket-section">
+      <div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:1.5px;color:#0B4F6C;margin-bottom:14px">✈ Itinerary</div>
+      ${legsHTML||'<div style="color:#6B8A9A;font-size:13px">No flight legs.</div>'}
+    </div>
+    <!-- Fare -->
+    <div class="ticket-section">
+      <div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:1.5px;color:#0B4F6C;margin-bottom:12px">💳 Fare Breakdown</div>
+      ${fareRows}${discRows}
+      <div class="fare-row" style="border-top:2px solid #0B4F6C;margin-top:4px;padding-top:10px;border-bottom:none">
+        <span class="fare-total">Final Price</span>
+        <span class="fare-total-val">${t.currency} ${numFmt(price)}</span>
+      </div>
+    </div>
+    ${t.notes?`<div class="ticket-section" style="background:#FFFBF0"><div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#F5A623;margin-bottom:6px">Special Notes</div><div style="font-size:13px;line-height:1.6">${t.notes}</div></div>`:''}
+    <!-- Policies -->
+    <div class="ticket-section" style="display:flex;gap:24px">
+      <div class="policy-col">
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#0B4F6C;margin-bottom:8px">Requirements</div>
+        ${['Valid passport (min. 6 months validity)','Arrive 3 hours before departure','Check visa requirements for your destination'].map(r=>`<div class="policy-item"><span style="color:#F5A623">·</span>${r}</div>`).join('')}
+      </div>
+      <div class="policy-col">
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#0B4F6C;margin-bottom:8px">Service Charges</div>
+        ${['Date change fee: BDT 500 / ticket','Refund charge: BDT 1,500 / ticket','Convenience fee is non-refundable'].map(r=>`<div class="policy-item"><span style="color:#F5A623">·</span>${r}</div>`).join('')}
+      </div>
+    </div>
+    <!-- Footer -->
+    <div class="tkt-footer">
+      <span style="font-size:11px;color:rgba(255,255,255,.5)">© BackpackerGo · support@backpackergo.com · +880-1800-BPGO</span>
+      <span style="font-size:11px;color:rgba(255,255,255,.5)">Ticket #: ${t.ticketNum||'—'}</span>
+    </div>
+  </div>`;
+}
+
+// ── Modal preview ─────────────────────────────────────────────────────────────
+let currentPreviewTicket=null;
+function openPreview(t){
+  if(!t) return;
+  currentPreviewTicket=t;
+  document.getElementById('modal-body').innerHTML=buildTicketHTML(t);
+  document.getElementById('modal-overlay').classList.add('open');
+}
+function closeModal(){ document.getElementById('modal-overlay').classList.remove('open'); }
+function printTicket(){
+  if(!currentPreviewTicket) return;
+  const html=buildTicketHTML(currentPreviewTicket);
+  document.getElementById('print-area').innerHTML=html;
+  window.print();
+  setTimeout(()=>{ document.getElementById('print-area').innerHTML=''; },1000);
+}
+
+// ── Toast ─────────────────────────────────────────────────────────────────────
+function toast(msg,type=''){
+  const el=document.createElement('div');
+  el.className='toast-item'+(type==='ok'?' toast-ok':type==='err'?' toast-err':'');
+  el.innerHTML=(type==='ok'?'✅ ':type==='err'?'❌ ':'')+msg;
+  document.getElementById('toast').appendChild(el);
+  setTimeout(()=>el.remove(),3200);
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded',()=>{
+  // Date in topbar
+  document.getElementById('topbar-date').textContent=new Date().toLocaleDateString('en-GB',{weekday:'short',day:'2-digit',month:'short',year:'numeric'});
+  // Close modal on overlay click
+  document.getElementById('modal-overlay').addEventListener('click',function(e){ if(e.target===this) closeModal(); });
+  document.getElementById('confirm-overlay').addEventListener('click',function(e){ if(e.target===this) closeConfirm(); });
+  // Init
+  resetForm();
+  renderDashboard();
+});
+
+// expose for inline handlers
+window.loadTickets=loadTickets;
+window.genPNR=genPNR;
+</script>
+</body>
+</html>
