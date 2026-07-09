@@ -15,7 +15,7 @@ public class test{
         ll.addfirst(8);
         ll.addfirst(9);
         ll.addfirst(10);
-        Node head;
+        Node head = null;
         ll.printlist(head);
 
     }
